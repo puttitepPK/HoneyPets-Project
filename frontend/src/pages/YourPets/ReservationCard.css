@@ -1,0 +1,369 @@
+﻿.reservation-card {
+  background: linear-gradient(135deg, #f3e7f6 0%, #fdf5f7 100%);
+  border-radius: 12px;
+  border: 2px solid #e9d5ff;
+  padding: 20px;
+  box-shadow: 0 4px 15px rgba(168, 85, 247, 0.1);
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.reservation-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(168, 85, 247, 0.2);
+  border-color: #d8b4fe;
+}
+
+/* Header */
+.reservation-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #e9d5ff;
+}
+
+.pet-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.pet-emoji {
+  font-size: 32px;
+  line-height: 1;
+}
+
+.pet-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.pet-name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #6b21a8;
+}
+
+.pet-type {
+  margin: 4px 0 0 0;
+  font-size: 13px;
+  color: #a855f7;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+.pay-button {
+  padding: 8px 16px;
+  background: linear-gradient(135deg, #ec4899 0%, #f472b6 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(236, 72, 153, 0.3);
+}
+
+.pay-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(236, 72, 153, 0.5);
+  background: linear-gradient(135deg, #db2777 0%, #ec4899 100%);
+}
+
+.pay-button:active {
+  transform: translateY(0);
+}
+
+.status-badge {
+  display: flex;
+  gap: 8px;
+}
+
+.badge-confirmed {
+  background-color: #d1fae5;
+  color: #065f46;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid #a7f3d0;
+}
+
+/* Content Sections */
+.reservation-content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.info-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.info-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #7c3aed;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.info-value {
+  margin: 0;
+  font-size: 15px;
+  color: #4c1d95;
+  font-weight: 500;
+}
+
+/* Dates Section */
+.dates-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 12px;
+  background-color: rgba(255, 255, 255, 0.6);
+  border-radius: 8px;
+  border: 1px solid #f3e8ff;
+}
+
+.date-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.date-item .info-label {
+  font-size: 12px;
+}
+
+.date-item .info-value {
+  font-size: 14px;
+}
+
+/* Countdown Section */
+.countdown-section {
+  padding: 14px;
+  background: linear-gradient(135deg, #fbe7f3 0%, #f3e8ff 100%);
+  border-radius: 8px;
+  border-left: 4px solid #a855f7;
+  text-align: center;
+}
+
+.countdown-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #7c3aed;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.countdown-timer {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #6b21a8;
+  font-family: "Monaco", "Courier New", monospace;
+}
+
+.checkout-message {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #059669;
+}
+
+/* Services Section */
+.services-section {
+  padding: 12px;
+  background-color: rgba(243, 232, 255, 0.8);
+  border-radius: 8px;
+  border: 1px solid #e9d5ff;
+}
+
+.services-list {
+  margin: 8px 0 0 0;
+  padding-left: 16px;
+  list-style: none;
+}
+
+.service-item {
+  font-size: 13px;
+  color: #6b21a8;
+  margin: 6px 0;
+  line-height: 1.4;
+}
+
+/* Price Section */
+.price-section {
+  padding: 12px;
+  background-color: #fef3c7;
+  border-radius: 8px;
+  border: 2px solid #fcd34d;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.price-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #92400e;
+  text-transform: uppercase;
+}
+
+.price-value {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #b45309;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .reservation-card {
+    padding: 16px;
+  }
+
+  .dates-section {
+    grid-template-columns: 1fr;
+  }
+
+  .reservation-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .header-right {
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .pay-button {
+    padding: 8px 14px;
+    font-size: 12px;
+  }
+
+  .status-badge {
+    width: 100%;
+  }
+
+  .countdown-timer {
+    font-size: 14px;
+  }
+
+  .price-value {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .reservation-card {
+    padding: 14px;
+  }
+
+  .pet-emoji {
+    font-size: 28px;
+  }
+
+  .pet-name {
+    font-size: 16px;
+  }
+
+  .countdown-timer {
+    font-size: 12px;
+  }
+
+  .price-section {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
+.refund-info-section {
+  padding: 12px 0;
+}
+
+.refund-info-box {
+  padding: 12px;
+  background: #ecfdf5;
+  border-radius: 8px;
+  border-left: 4px solid #10b981;
+  color: #065f46;
+}
+
+.refund-label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #047857;
+  margin-bottom: 6px;
+}
+
+.refund-amount {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #065f46;
+  margin-bottom: 4px;
+}
+
+.refund-category {
+  margin: 0;
+  font-size: 12px;
+  color: #059669;
+}
+
+.cancel-button-section {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.cancel-reservation-btn {
+  flex: 1;
+  padding: 10px 16px;
+  background: linear-gradient(135deg, #ef4444 0%, #f87171 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+}
+
+.cancel-reservation-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.5);
+  background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+}
+
+.cancel-reservation-btn:active {
+  transform: translateY(0);
+}
+
+.total-price {
+  font-size: 18px;
+  font-weight: 700;
+  color: #b45309;
+}

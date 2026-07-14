@@ -1,0 +1,85 @@
+/* Signup.css */
+ 
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Signup Page Specific Styles */
+.signup-page {
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #ffd1dc 0%, #ffe4b5 50%, #f5f5dc 100%);
+  min-height: 100vh;
+}
+
+/* Reduce spacing for signup form */
+.signup-page h2 {
+  margin-bottom: 1.5rem !important;
+}
+
+.signup-page form {
+  gap: 0.75rem !important;
+}
+
+.signup-page .space-y-5 > * + * {
+  margin-top: 0.75rem !important;
+}
+
+/* Add space before submit button */
+.signup-page button[type="submit"] {
+  margin-top: 1.5rem !important;
+}
+
+/* Welcome text styling */
+.signup-page .text-6xl {
+  margin-bottom: 6rem !important;
+  font-size: 4rem !important;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+
+/* Cat Illustration for Signup */
+.signup-page .cat-illustration {
+  width: 600px;
+  height: 540px;
+  position: relative;
+  top: 50px;
+  margin-bottom: -350px;
+  z-index: 2;
+}
+
+.signup-page .cat-illustration img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.1));
+}
+
+/* Input Icon for Signup */
+.signup-page .input-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.2rem;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* Custom scrollbar for Signup */
+.signup-page::-webkit-scrollbar {
+  width: 8px;
+}
+
+.signup-page::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+.signup-page::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 4px;
+}
+
+.signup-page::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}

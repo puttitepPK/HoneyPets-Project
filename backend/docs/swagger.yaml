@@ -1,0 +1,3538 @@
+openapi: 3.0.3
+info:
+  title: Pet Boarding API
+  version: 1.0.0
+  description: |
+    API Documentation for the Pet Boarding Management System
+
+    เอกสารประกอบ API สำหรับระบบการจัดการร้านรับฝากสัตว์เลี้ยง
+
+    มีรายละเอียดจำนวน api ดังนี้
+    - apiAdminBookingsRoutes.js - มี api 8 
+    - apiAdminRouters.js - มี api 12
+    - apiAuthRoutes.js - มี api  12
+    - apiBookingRoutes.js - มี api 26
+    - apiNotificationRoutes.js - มี api 4
+    - apiPaymentReviewRoutes.js - มี api 10
+    - apiPetHistoryRoutes.js - มี api 3
+    - apiPetRoutes.js - มี api 17
+    - apiPromotionRoutes.js - มี api 10
+    - apiProtectRoutes.js มี - api 9
+    - apiReviewRoutes.js มี - api 7
+    - apiServiceRoutes.js มี - api 7
+    - apiVaccineManagementRoutes.js - มี api 6
+    - apiVaccineRoutes.js - มี api 3
+    - apiZoneRoutes.js - มี api 10
+
+    มีจำนวนทั้งหมด 144 api
+    
+servers:
+  - url: http://localhost:3000
+
+x-role-info:
+  description: |
+    ### Role-Based Access Control
+    
+    **Admin** (role: 'admin')
+    - Full access to all admin endpoints
+    - User and pet management
+    - System configuration and statistics
+    - Promotion and pricing management
+    - All staff capabilities
+    
+    **Staff** (role: 'staff')
+    - Booking management and check-in/check-out
+    - Pet vaccination approval
+    - Additional charge management
+    - Dashboard and reporting (limited)
+    - Vaccine management
+    
+    **User** (role: 'user')
+    - Own pet management
+    - Personal bookings
+    - Review and rating services
+    - Access to own history and notifications
+    - Public service and vaccine information
+
+tags:
+  - name: Auth
+    description: "Authentication and user onboarding (No auth required)"
+  - name: Protected
+    description: "User profile utilities (All authenticated users)"
+  - name: Admin
+    description: "Admin pet, user, and system management"
+  - name: AdminBookings
+    description: "Administrative booking analytics and reporting"
+  - name: Bookings
+    description: "Booking lifecycle operations"
+  - name: Notifications
+    description: "User notification management"
+  - name: PaymentsReviews
+    description: "Payments and reporting"
+  - name: PetHistory
+    description: "Pet stay history"
+  - name: Pets
+    description: "Pet registration and maintenance"
+  - name: Promotions
+    description: "Promotion management"
+  - name: Reviews
+    description: "Service reviews and ratings"
+  - name: Services
+    description: "Service catalog (All users can view)"
+  - name: VaccineManagement
+    description: "Vaccination workflow management"
+  - name: Vaccines
+    description: "Vaccine catalog (All users can view)"
+  - name: Zones
+    description: "Zone availability and configuration"
+paths:
+  # ==================== AUTH ENDPOINTS ====================
+  /api/auth/google:
+    get:
+      x-roles: []
+      tags:
+        - Auth
+      summary: (Public) เริ่มต้นกระบวนการ OAuth กับ Google สำหรับการล็อกอิน
+      responses:
+        '302':
+          description: Redirect to Google OAuth
+        '500':
+          $ref: '#/components/responses/InternalServerErrorResponse'
+
+  /api/auth/google/callback:
+    get:
+      x-roles: []
+      tags:
+        - Auth
+      summary: (Public) จัดการการตอบกลับจาก Google OAuth หลังจากผู้ใช้อนุญาต
+      responses:
+        '200':
+          description: OAuth callback response
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+
+  /api/auth/register:
+    post:
+      x-roles: []
+      tags:
+        - Auth
+      summary: (Public) ลงทะเบียนผู้ใช้ใหม่ด้วยชื่อผู้ใช้ หมายเลขโทรศัพท์ และรหัสผ่าน
+      requestBody:
+        $ref: '#/components/requestBodies/RegisterRequest'
+      responses:
+        '201':
+          $ref: '#/components/responses/CreatedResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '409':
+          $ref: '#/components/responses/ConflictResponse'
+
+  /api/auth/send-otp:
+    post:
+      x-roles: []
+      tags:
+        - Auth
+      summary: (Public) ส่งรหัส OTP ไปยังอีเมลหรือหมายเลขโทรศัพท์ของผู้ใช้
+      requestBody:
+        $ref: '#/components/requestBodies/OtpRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+
+  /api/auth/verify-otp:
+    post:
+      x-roles: []
+      tags:
+        - Auth
+      summary: (Public) ยืนยันรหัส OTP ที่ผู้ใช้ได้รับ
+      requestBody:
+        $ref: '#/components/requestBodies/VerifyOtpRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+
+  /api/auth/login:
+    post:
+      x-roles: []
+      tags:
+        - Auth
+      summary: (Public) ผู้ใช้ล็อกอินด้วยชื่อผู้ใช้/โทรศัพท์และรหัสผ่าน
+      requestBody:
+        $ref: '#/components/requestBodies/LoginRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+
+  /api/auth/reset-password:
+    post:
+      x-roles: []
+      tags:
+        - Auth
+      summary: (Public) รีเซ็ตรหัสผ่านด้วยการยืนยัน OTP
+      requestBody:
+        $ref: '#/components/requestBodies/VerifyOtpRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+
+  # ==================== ADMIN BOOKINGS ENDPOINTS (8) ====================
+
+  /api/admin/additional-charges:
+    get:
+      x-roles: [admin]
+      tags:
+        - AdminBookings
+      summary: (Admin) ดึงรายการค่าบริการพิเศษ หรือค่าใช้จ่ายเพิ่มเติมทั้งหมด
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/admin/booking-history:
+    get:
+      x-roles: [admin]
+      tags:
+        - AdminBookings
+      summary: (Admin) ดึงประวัติการจองทั้งหมด
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/admin/booking-history/{historyId}:
+    get:
+      x-roles: [admin]
+      tags:
+        - AdminBookings
+      summary: (Admin) ดึงรายละเอียดประวัติการจองตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/HistoryIdParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/admin/customers/promotion-eligible:
+    get:
+      x-roles: [admin]
+      tags:
+        - AdminBookings
+      summary: (Admin) ดึงรายชื่อลูกค้าที่มีสิทธิ์ได้รับโปรโมชั่น
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/admin/customers/{customerId}/history:
+    get:
+      x-roles: [admin]
+      tags:
+        - AdminBookings
+      summary: (Admin) ดึงประวัติการใช้บริการของลูกค้าตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CustomerIdParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/admin/dashboard-summary:
+    get:
+      x-roles: [admin]
+      tags:
+        - AdminBookings
+      summary: (Admin) ดึงข้อมูลสรุปแดชบอร์ดสำหรับ Admin
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/admin/payment-history:
+    get:
+      x-roles: [admin]
+      tags:
+        - AdminBookings
+      summary: (Admin) ดึงประวัติการชำระเงินทั้งหมด
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/admin/pending-approvals:
+    get:
+      x-roles: [admin]
+      tags:
+        - AdminBookings
+      summary: (Admin) ดึงรายการจองที่รอการอนุมัติ
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/admin/pets/all:
+    get:
+      x-roles: [admin, staff]
+      tags:
+        - Admin
+      summary: (Admin, Staff) ดึงข้อมูลสัตว์เลี้ยงทั้งหมดในระบบ
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/admin/pets/pending:
+    get:
+      x-roles: [admin, staff]
+      tags:
+        - Admin
+      summary: (Admin, Staff) ดึงข้อมูลสัตว์เลี้ยงที่รอการอนุมัติ
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/admin/pets/{petId}:
+    put:
+      x-roles: [admin,staff]
+      tags:
+        - Admin
+      summary: (Admin, Staff) แก้ไขข้อมูลสัตว์เลี้ยงตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PetIdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/CreatePetRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/admin/pets/{petId}/approve:
+    put:
+      x-roles: [admin, staff]
+      tags:
+        - Admin
+      summary: (Admin, Staff) อนุมัติการลงทะเบียนสัตว์เลี้ยงตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PetIdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/StaffNotesRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/admin/pets/{petId}/reject:
+    put:
+      x-roles: [admin, staff]
+      tags:
+        - Admin
+      summary: (Admin, Staff) ปฏิเสธการลงทะเบียนสัตว์เลี้ยงตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PetIdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/RejectBookingRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/admin/recalculate-stats:
+    post:
+      x-roles: [admin]
+      tags:
+        - Admin
+      summary: (Admin) คำนวณสถิติใหม่ทั้งหมด
+      security:
+        - BearerAuth: []
+      requestBody:
+        $ref: '#/components/requestBodies/FixPetZonesRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/admin/stats:
+    get:
+      x-roles: [admin]
+      tags:
+        - Admin
+      summary: (Admin) ดึงสถิติระบบสำหรับแสดงผลในแดชบอร์ด
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/admin/users:
+    get:
+      x-roles: [admin, staff]
+      tags:
+        - Admin
+      summary: (Admin, Staff) ดึงรายชื่อผู้ใช้ทั้งหมด
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+    post:
+      x-roles: [admin, staff]
+      tags:
+        - Admin
+      summary: (Admin, Staff) สร้างผู้ใช้ใหม่
+      security:
+        - BearerAuth: []
+      requestBody:
+        $ref: '#/components/requestBodies/AdminUserCreateRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/admin/users/{userId}:
+    delete:
+      x-roles: [admin]
+      tags:
+        - Admin
+      summary: (Admin) ลบผู้ใช้งานตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/UserIdParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+    put:
+      x-roles: [admin, staff]
+      tags:
+        - Admin
+      summary: (Admin, Staff) แก้ไขผู้ใช้งานตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/UserIdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/AdminUserCreateRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/admin/users/{userId}/status:
+    patch:
+      x-roles: [admin, staff]
+      tags:
+        - Admin
+      summary: (Admin, Staff) เปลี่ยนสถานะผู้ใช้งานตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/UserIdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/UserUpdateRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/auth/google:
+    get:
+      x-roles: []
+      tags:
+        - Auth
+      summary: (Public) เริ่มต้นกระบวนการ OAuth กับ Google สำหรับการล็อกอิน
+      security: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/auth/google/callback:
+    get:
+      x-roles: []
+      tags:
+        - Auth
+      summary: (Public) จัดการการตอบกลับจาก Google OAuth หลังจากผู้ใช้อนุญาต
+      security: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/auth/login:
+    post:
+      x-roles: []
+      tags:
+        - Auth
+      summary: (Public) ผู้ใช้ล็อกอินด้วยชื่อผู้ใช้/โทรศัพท์และรหัสผ่าน
+      description: Authenticate user and receive JWT token
+      security: []
+      requestBody:
+        $ref: '#/components/requestBodies/LoginRequest'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+              example:
+                success: true
+                message: "Login successful"
+                data:
+                  token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                  user:
+                    _id: "507f1f77bcf86cd799439011"
+                    username: "johndoe"
+                    email: "john@example.com"
+                    role: "user"
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '500':
+          $ref: '#/components/responses/InternalServerErrorResponse'
+  /api/auth/refresh:
+    post:
+      x-roles: []
+      tags:
+        - Auth
+      summary: (Public) รีเฟรชโทเค็นเมื่อหมดอายุ
+      security: []
+      requestBody:
+        $ref: '#/components/requestBodies/TokenRefreshRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/auth/register:
+    post:
+      x-roles: []
+      tags:
+        - Auth
+      summary: (Public) ลงทะเบียนผู้ใช้ใหม่ด้วยชื่อผู้ใช้ หมายเลขโทรศัพท์ และรหัสผ่าน
+      description: Create new user account with email, phone, and password
+      security: []
+      requestBody:
+        $ref: '#/components/requestBodies/RegisterRequest'
+      responses:
+        '201':
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+              example:
+                success: true
+                message: "Registration successful"
+                data:
+                  user:
+                    _id: "507f1f77bcf86cd799439011"
+                    username: "johndoe"
+                    email: "john@example.com"
+                    phone: "0812345678"
+                    role: "user"
+                  token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '409':
+          $ref: '#/components/responses/ConflictResponse'
+        '500':
+          $ref: '#/components/responses/InternalServerErrorResponse'
+  /api/auth/reset-password:
+    post:
+      x-roles: []
+      tags:
+        - Auth
+      summary: (Public) รีเซ็ตรหัสผ่านด้วยการยืนยัน OTP
+      security: []
+      requestBody:
+        $ref: '#/components/requestBodies/PasswordResetRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/auth/send-otp:
+    post:
+      x-roles: []
+      tags:
+        - Auth
+      summary: (Public) ส่งรหัส OTP ไปยังอีเมลหรือหมายเลขโทรศัพท์ของผู้ใช้
+      security: []
+      requestBody:
+        $ref: '#/components/requestBodies/OtpRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/auth/upload-avatar:
+    put:
+      x-roles: [user, staff, admin]
+      tags:
+        - Auth
+      summary: (User, Staff, Admin) อัปโหลดรูปโปรไฟล์ผู้ใช้
+      security:
+        - BearerAuth: []
+      requestBody:
+        $ref: '#/components/requestBodies/UploadAvatarRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/auth/users:
+    get:
+      x-roles: []
+      tags:
+        - Auth
+      summary: (Public) ดึงรายชื่อผู้ใช้ทั้งหมด (สำหรับการทดสอบ)
+      security: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/auth/users/by-email/{email}:
+    delete:
+      x-roles: []
+      tags:
+        - Auth
+      summary: (Public) ลบผู้ใช้ตามอีเมล (สำหรับการทดสอบ)
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/EmailParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/auth/users/by-google-id/{googleId}:
+    delete:
+      x-roles: []
+      tags:
+        - Auth
+      summary: (Public) ลบผู้ใช้ตาม Google ID (สำหรับการทดสอบ)
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/GoogleIdParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/auth/verify-otp:
+    post:
+      x-roles: []
+      tags:
+        - Auth
+      summary: (Public) ยืนยันรหัส OTP ที่ผู้ใช้ได้รับ
+      security: []
+      requestBody:
+        $ref: '#/components/requestBodies/VerifyOtpRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/bookings:
+    get:
+      x-roles: [user, staff, admin]
+      tags:
+        - Bookings
+      summary: (Admin, Staff, User) ดึงรายการการจอง
+      description: Retrieve list of bookings (users see own only, staff/admin see all)
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/StatusParam'
+        - name: petId
+          in: query
+          description: Filter by pet ID
+          schema:
+            type: string
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Bookings retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedResponse'
+              example:
+                success: true
+                message: "Bookings retrieved successfully"
+                data:
+                  bookings:
+                    - _id: "507f1f77bcf86cd799439013"
+                      customer: "507f1f77bcf86cd799439011"
+                      pet: "507f1f77bcf86cd799439012"
+                      checkInDate: "2025-12-01"
+                      checkOutDate: "2025-12-05"
+                      status: "confirmed"
+                      totalPrice: 500
+                pagination:
+                  page: 1
+                  limit: 10
+                  total: 1
+                  pages: 1
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '403':
+          $ref: '#/components/responses/ForbiddenResponse'
+    post:
+      x-roles: [user, staff, admin]
+      tags:
+        - Bookings
+      summary: (User, Staff, Admin) สร้างการจองรับฝากสัตว์เลี้ยง
+      description: Create a pet boarding booking
+      security:
+        - BearerAuth: []
+      requestBody:
+        $ref: '#/components/requestBodies/CreateBookingRequest'
+      responses:
+        '201':
+          description: Booking created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+              example:
+                success: true
+                message: "Booking created successfully"
+                data:
+                  booking:
+                    _id: "507f1f77bcf86cd799439013"
+                    customer: "507f1f77bcf86cd799439011"
+                    pet: "507f1f77bcf86cd799439012"
+                    checkInDate: "2025-12-01"
+                    checkOutDate: "2025-12-05"
+                    duration: 4
+                    basePrice: 400
+                    totalPrice: 500
+                    status: "pending"
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+  /api/bookings/admin/fix-pet-zones:
+    post:
+      x-roles: [admin]
+      tags:
+        - Bookings
+      summary: (Admin) แก้ไขโซนสัตว์เลี้ยงในระบบ
+      security:
+        - BearerAuth: []
+      requestBody:
+        $ref: '#/components/requestBodies/FixPetZonesRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/bookings/all-bookings:
+    get:
+      x-roles: [staff, admin]
+      tags:
+        - Bookings
+      summary: (Admin, Staff) ดึงรายการการจองทั้งหมดในระบบ
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/bookings/auto-update-pet-statuses:
+    post:
+      x-roles: [admin, staff]
+      tags:
+        - Bookings
+      summary: (Admin, Staff) อัปเดตสถานะสัตว์เลี้ยงโดยอัตโนมัติ
+      security:
+        - BearerAuth: []
+      requestBody:
+        $ref: '#/components/requestBodies/FixPetZonesRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/bookings/cancellation-requests/pending:
+    get:
+      x-roles: [staff, admin]
+      tags:
+        - Bookings
+      summary: (Staff, Admin) ดึงรายการคำขอยกเลิกการจองที่รอดำเนินการ
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/bookings/my-bookings:
+    get:
+      x-roles: [user, staff, admin]
+      tags:
+        - Bookings
+      summary: (User, Staff, Admin) ดึงรายการการจองของตนเอง
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/bookings/{id}:
+    get:
+      x-roles: [user, staff, admin]
+      tags:
+        - Bookings
+      summary: (User, Staff, Admin) ดึงรายละเอียดการจองตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/BookingIdParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+    put:
+      x-roles: [user, staff, admin]
+      tags:
+        - Bookings
+      summary: (User, Staff, Admin) แก้ไขรายละเอียดการจองตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/BookingIdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/BookingActionRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/bookings/{id}/activity:
+    post:
+      x-roles: [staff, admin]
+      tags:
+        - Bookings
+      summary: (Admin, Staff) บันทึกกิจกรรมประจำวันของสัตว์เลี้ยงในการจอง
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/BookingIdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/BookingActivityRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/bookings/{id}/additional-charges:
+    get:
+      x-roles: [user, staff, admin]
+      tags:
+        - Bookings
+      summary: (User, Staff, Admin) ดึงรายการค่าบริการพิเศษหรือค่าใช้จ่ายเพิ่มเติมของการจองตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/BookingIdParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+    post:
+      x-roles: [staff, admin]
+      tags:
+        - Bookings
+      summary: (Staff, Admin) เพิ่มค่าบริการพิเศษหรือค่าใช้จ่ายเพิ่มเติมในการจองตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/BookingIdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/AdditionalChargeRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/bookings/{id}/additional-charges/{chargeId}:
+    delete:
+      x-roles: [admin]
+      tags:
+        - Bookings
+      summary: (Admin) ลบค่าบริการพิเศษหรือค่าใช้จ่ายเพิ่มเติมจากการจองตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/BookingIdParam'
+        - $ref: '#/components/parameters/ChargeIdParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+    patch:
+      x-roles: [staff, admin]
+      tags:
+        - Bookings
+      summary: (Staff, Admin) แก้ไขค่าบริการพิเศษหรือค่าใช้จ่ายเพิ่มเติมในการจองตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/BookingIdParam'
+        - $ref: '#/components/parameters/ChargeIdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/AdditionalChargeRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/bookings/{id}/approve:
+    put:
+      x-roles: [staff, admin]
+      tags:
+        - Bookings
+      summary: (Admin, Staff) อนุมัติการจองตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/BookingIdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/ApproveBookingRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/bookings/{id}/approve-cancellation:
+    put:
+      x-roles: [staff, admin]
+      tags:
+        - Bookings
+      summary: (Admin, Staff) อนุมัติคำขอยกเลิกการจองตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/BookingIdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/BookingActionRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/bookings/{id}/cancel:
+    put:
+      x-roles: [user, staff, admin]
+      tags:
+        - Bookings
+      summary: (User, Staff, Admin) ยกเลิกการจองตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/BookingIdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/BookingActionRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/bookings/{id}/check-in:
+    put:
+      x-roles: [staff, admin]
+      tags:
+        - Bookings
+      summary: (Admin, Staff) เช็คอินสัตว์เลี้ยงเข้าสู่การรับฝาก
+      description: Record pet check-in and update status to checked-in
+      parameters:
+        - $ref: '#/components/parameters/BookingIdParam'
+      security:
+        - BearerAuth: []
+      requestBody:
+        $ref: '#/components/requestBodies/CheckInRequest'
+      responses:
+        '200':
+          description: Check-in successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+              example:
+                success: true
+                message: "Check-in successful"
+                data:
+                  booking:
+                    _id: "507f1f77bcf86cd799439013"
+                    status: "checked-in"
+                    checkInWeight: 25.5
+                    petStatus: "healthy"
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+  /api/bookings/{id}/check-out:
+    put:
+      x-roles: [staff, admin]
+      tags:
+        - Bookings
+      summary: (Admin, Staff) เช็คเอาท์สัตว์เลี้ยงออกจากการรับฝาก
+      description: Record pet check-out, final weight, activities, and complete booking
+      parameters:
+        - $ref: '#/components/parameters/BookingIdParam'
+      security:
+        - BearerAuth: []
+      requestBody:
+        $ref: '#/components/requestBodies/CheckOutRequest'
+      responses:
+        '200':
+          description: Check-out successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+              example:
+                success: true
+                message: "Check-out successful"
+                data:
+                  booking:
+                    _id: "507f1f77bcf86cd799439013"
+                    status: "checked-out"
+                    checkOutWeight: 26
+                    petStatus: "healthy"
+                    activities: ["play", "sleep", "eat"]
+                    totalPrice: 500
+                    paymentStatus: "pending"
+        '400':
+          $ref: '#/components/responses/BadRequestResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundResponse'
+  /api/bookings/{id}/complete-checkout:
+    post:
+      x-roles: [staff, admin]
+      tags:
+        - Bookings
+      summary: (Admin, Staff) ยืนยันการเช็คเอาท์ว่าเสร็จสมบูรณ์แล้ว
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/BookingIdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/BookingActionRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/bookings/{id}/pet-status:
+    get:
+      x-roles: [user, staff, admin]
+      tags:
+        - Bookings
+      summary: (User, Staff, Admin) ดึงสถานะปัจจุบันของสัตว์เลี้ยงในการจองตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/BookingIdParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/bookings/{id}/reject:
+    put:
+      tags:
+        - Bookings
+      summary: (Admin, Staff) ปฏิเสธการจองตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/BookingIdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/RejectBookingRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/bookings/{id}/reject-cancellation:
+    put:
+      tags:
+        - Bookings
+      summary: (Admin, Staff) ปฏิเสธคำขอยกเลิกการจองตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/BookingIdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/BookingActionRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/bookings/{id}/request-cancellation:
+    put:
+      tags:
+        - Bookings
+      summary: (User) ขอการยกเลิกการจองตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/BookingIdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/BookingActionRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/bookings/{id}/status:
+    put:
+      tags:
+        - Bookings
+      summary: (Admin, Staff) อัปเดตสถานะการจองตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/BookingIdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/BookingActionRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/bookings/{id}/update-pet-status:
+    post:
+      tags:
+        - Bookings
+      summary: (Admin, Staff) อัปเดตสถานะสัตว์เลี้ยงในการจองตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/BookingIdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/BookingActionRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/notifications:
+    get:
+      tags:
+        - Notifications
+      summary: (Admin, Staff, User) ดึงรายการการแจ้งเตือนทั้งหมดของผู้ใช้
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/notifications/mark-all-read:
+    put:
+      tags:
+        - Notifications
+      summary: (Admin, Staff, User) ทำเครื่องหมายการแจ้งเตือนทั้งหมดว่าอ่านแล้ว
+      security:
+        - BearerAuth: []
+      requestBody:
+        $ref: '#/components/requestBodies/MarkAllReadRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/notifications/{notificationId}:
+    delete:
+      tags:
+        - Notifications
+      summary: (Admin, Staff, User) ลบการแจ้งเตือนตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/NotificationIdParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/notifications/{notificationId}/read:
+    put:
+      tags:
+        - Notifications
+      summary: (Admin, Staff, User) ทำเครื่องหมายการแจ้งเตือนตาม ID ว่าอ่านแล้ว
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/NotificationIdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/MarkAllReadRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/payments:
+    get:
+      tags:
+        - PaymentsReviews
+      summary: (Admin, Staff, User) ดึงรายการการชำระเงิน
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+    post:
+      tags:
+        - PaymentsReviews
+      summary: (Admin, Staff, User) สร้างการชำระเงินใหม่
+      security:
+        - BearerAuth: []
+      requestBody:
+        $ref: '#/components/requestBodies/PaymentRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/payments/additional-charges:
+    post:
+      tags:
+        - PaymentsReviews
+      summary: (Admin, Staff, User) ชำระค่าใช้จ่ายเพิ่มเติม
+      security:
+        - BearerAuth: []
+      requestBody:
+        $ref: '#/components/requestBodies/AdditionalChargeRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/payments/simulate:
+    post:
+      tags:
+        - PaymentsReviews
+      summary: (Admin, Staff, User) จำลองการชำระเงิน
+      security:
+        - BearerAuth: []
+      requestBody:
+        $ref: '#/components/requestBodies/PaymentRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/payments/{id}/confirm:
+    put:
+      tags:
+        - PaymentsReviews
+      summary: (Admin, Staff) ยืนยันการชำระเงินตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/PaymentConfirmRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/pet-history:
+    get:
+      tags:
+        - PetHistory
+      summary: (Admin, Staff, User) ดึงประวัติการใช้บริการของสัตว์เลี้ยงทั้งหมด
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/pet-history/stats/{petId}:
+    get:
+      tags:
+        - PetHistory
+      summary: (Admin, Staff, User) ดึงสถิติประวัติการใช้บริการของสัตว์เลี้ยงตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PetIdParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/pet-history/{id}:
+    get:
+      tags:
+        - PetHistory
+      summary: (Admin, Staff, User) ดึงประวัติการใช้บริการของสัตว์เลี้ยงตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/pets:
+    get:
+      tags:
+        - Pets
+      summary: (Admin, Staff, User) ดึงรายการสัตว์เลี้ยงของผู้ใช้
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+    post:
+      tags:
+        - Pets
+      summary: (Admin, Staff, User) สร้างสัตว์เลี้ยงใหม่
+      security:
+        - BearerAuth: []
+      requestBody:
+        $ref: '#/components/requestBodies/CreatePetRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/pets/checked-in:
+    get:
+      tags:
+        - Pets
+      summary: (Admin, Staff) ดึงรายการสัตว์เลี้ยงที่เช็คอินอยู่ในปัจจุบัน
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/pets/clear-checked-out:
+    post:
+      tags:
+        - Pets
+      summary: (Admin, Staff) ล้างรายการสัตว์เลี้ยงที่เช็คเอาท์แล้วออกจากระบบ
+      security:
+        - BearerAuth: []
+      requestBody:
+        $ref: '#/components/requestBodies/BookingActionRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/pets/pending:
+    get:
+      tags:
+        - Pets
+      summary: (Admin, Staff) ดึงรายการสัตว์เลี้ยงที่รอการอนุมัติ
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/pets/stats:
+    get:
+      tags:
+        - Pets
+      summary: (Admin, Staff) ดึงสถิติของสัตว์เลี้ยงทั้งหมด
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/pets/user/{userId}:
+    get:
+      tags:
+        - Pets
+      summary: (Admin, Staff) ดึงรายการสัตว์เลี้ยงของผู้ใช้ตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/UserIdParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/pets/vaccine-types:
+    get:
+      tags:
+        - Pets
+      summary: (Admin, Staff, User) ดึงรายการประเภทวัคซีนทั้งหมด
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+    post:
+      tags:
+        - Pets
+      summary: (Admin) สร้างประเภทวัคซีนใหม่
+      security:
+        - BearerAuth: []
+      requestBody:
+        $ref: '#/components/requestBodies/BookingActionRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/pets/{id}:
+    delete:
+      tags:
+        - Pets
+      summary: (Admin, Staff, User) ลบสัตว์เลี้ยงตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+    get:
+      tags:
+        - Pets
+      summary: (Admin, Staff, User) ดึงรายละเอียดสัตว์เลี้ยงตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+    put:
+      tags:
+        - Pets
+      summary: (Admin, Staff, User) แก้ไขรายละเอียดสัตว์เลี้ยงตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/CreatePetRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/pets/{id}/approve:
+    put:
+      tags:
+        - Pets
+      summary: (Admin, Staff) อนุมัติการลงทะเบียนสัตว์เลี้ยงตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/StaffNotesRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/pets/{id}/reject:
+    put:
+      tags:
+        - Pets
+      summary: (Admin, Staff) ปฏิเสธการลงทะเบียนสัตว์เลี้ยงตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/RejectBookingRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/pets/{id}/resubmit:
+    put:
+      tags:
+        - Pets
+      summary: (User) ส่งคำขอการลงทะเบียนสัตว์เลี้ยงใหม่ตาม ID หลังถูกปฏิเสธ
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/CreatePetRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/pets/{id}/vaccines:
+    put:
+      tags:
+        - Pets
+      summary: (Admin, Staff) อัปเดตข้อมูลวัคซีนของสัตว์เลี้ยงตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/VaccineBulkUpdateRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/pets/{petId}/history:
+    get:
+      tags:
+        - Pets
+      summary: (Admin, Staff, User) ดึงประวัติการใช้บริการของสัตว์เลี้ยงตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PetIdParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/promotions/active:
+    get:
+      tags:
+        - Promotions
+      summary: (Admin, Staff, User) ดึงรายการโปรโมชั่นที่กำลังเปิดใช้งาน
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/promotions/admin/all:
+    get:
+      tags:
+        - Promotions
+      summary: (Admin) ดึงรายการโปรโมชั่นทั้งหมด
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/promotions/admin/customers/list:
+    get:
+      tags:
+        - Promotions
+      summary: (Admin) ดึงรายการลูกค้าที่ใช้โปรโมชั่น
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/promotions/create:
+    post:
+      tags:
+        - Promotions
+      summary: (Admin) สร้างโปรโมชั่นใหม่
+      security:
+        - BearerAuth: []
+      requestBody:
+        $ref: '#/components/requestBodies/CreatePromotionRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/promotions/user/available:
+    get:
+      tags:
+        - Promotions
+      summary: (User) ดึงรายการโปรโมชั่นที่ลูกค้าสามารถใช้ได้
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/promotions/{promotionId}:
+    delete:
+      tags:
+        - Promotions
+      summary: (Admin) ลบโปรโมชั่นตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PromotionIdParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+    get:
+      tags:
+        - Promotions
+      summary: (Admin, Staff, User) ดึงรายละเอียดโปรโมชั่นตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PromotionIdParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+    put:
+      tags:
+        - Promotions
+      summary: (Admin) แก้ไขรายละเอียดโปรโมชั่นตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PromotionIdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/CreatePromotionRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/promotions/{promotionId}/send:
+    post:
+      tags:
+        - Promotions
+      summary: (Admin) ส่งโปรโมชั่นให้ลูกค้าตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PromotionIdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/CreatePromotionRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/promotions/{promotionId}/use:
+    post:
+      tags:
+        - Promotions
+      summary: (User) ใช้โปรโมชั่นในการจอง ตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PromotionIdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/CreatePromotionRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/protect/admin/stats:
+    get:
+      tags:
+        - Protected
+      summary: (Admin) ดึงสถิติสำหรับแอดมิน
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/protect/admin/users:
+    get:
+      tags:
+        - Protected
+      summary: (Admin) ดึงรายการผู้ใช้ทั้งหมดสำหรับแอดมิน
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/protect/dashboard:
+    get:
+      tags:
+        - Protected
+      summary: (Admin, Staff, User) ดึงข้อมูลแดชบอร์ดตามบทบาท
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/protect/profile:
+    get:
+      tags:
+        - Protected
+      summary: (Admin, Staff, User) ดึงข้อมูลโปรไฟล์ของตนเอง
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+    put:
+      tags:
+        - Protected
+      summary: (Admin, Staff, User) แก้ไขข้อมูลโปรไฟล์ของตนเอง
+      security:
+        - BearerAuth: []
+      requestBody:
+        $ref: '#/components/requestBodies/UserUpdateRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/protect/profile/{userId}:
+    get:
+      tags:
+        - Protected
+      summary: (Admin, Staff) ดึงข้อมูลโปรไฟล์ของผู้ใช้ตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/UserIdParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/protect/test-token:
+    get:
+      tags:
+        - Protected
+      summary: (Admin, Staff, User) ทดสอบโทเค็นการยืนยันตัวตน
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/protect/users/stats:
+    get:
+      tags:
+        - Protected
+      summary: (Admin) ดึงสถิติของผู้ใช้
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/protect/users/walkin:
+    post:
+      tags:
+        - Protected
+      summary: (Admin, Staff) สร้างผู้ใช้แบบ Walk-in
+      security:
+        - BearerAuth: []
+      requestBody:
+        $ref: '#/components/requestBodies/WalkinRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/reports/admin-dashboard:
+    get:
+      tags:
+        - PaymentsReviews
+      summary: (Admin) ดึงรายงานแดชบอร์ดสำหรับแอดมิน
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/reports/dashboard:
+    get:
+      tags:
+        - PaymentsReviews
+      summary: (Admin, Staff) ดึงรายงานแดชบอร์ดสำหรับแอดมินและสตาฟ
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/reports/pets:
+    get:
+      tags:
+        - PaymentsReviews
+      summary: (Admin, Staff) ดึงรายงานสัตว์เลี้ยง สำหรับแอดมินและสตาฟ
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/reports/revenue:
+    get:
+      tags:
+        - PaymentsReviews
+      summary: (Admin) ดึงรายงานรายได้ สำหรับแอดมินเท่านั้น
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/reports/staff-dashboard:
+    get:
+      tags:
+        - PaymentsReviews
+      summary: (Admin, Staff) ดึงรายงานแดชบอร์ดสำหรับสตาฟ
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/reviews:
+    post:
+      tags:
+        - Reviews
+      summary: (User) สร้างรีวิวใหม่
+      security:
+        - BearerAuth: []
+      requestBody:
+        $ref: '#/components/requestBodies/ReviewRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/reviews/stats/{serviceId}:
+    get:
+      tags:
+        - Reviews
+      summary: (Public) ดึงสถิติรีวิวของบริการตาม ID
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/ServiceIdParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/reviews/{reviewId}:
+    delete:
+      tags:
+        - Reviews
+      summary: (Admin, Staff, User) ลบรีวิวตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ReviewIdParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+    put:
+      tags:
+        - Reviews
+      summary: (User) แก้ไขรีวิวตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ReviewIdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/ReviewRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/reviews/{reviewId}/helpful:
+    post:
+      tags:
+        - Reviews
+      summary: (User) ทำเครื่องหมายรีวิวว่ามีประโยชน์ตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ReviewIdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/BookingActionRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/reviews/{reviewId}/report:
+    post:
+      tags:
+        - Reviews
+      summary: (User) รายงานรีวิวไม่เหมาะสมตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ReviewIdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/BookingActionRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/reviews/{serviceId}:
+    get:
+      tags:
+        - Reviews
+      summary: (Public) ดึงรีวิวของบริการตาม ID
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/ServiceIdParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/services:
+    get:
+      tags:
+        - Services
+      summary: (Public) ดึงรายการบริการทั้งหมด
+      security: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+    post:
+      tags:
+        - Services
+      summary: (Admin) สร้างบริการใหม่
+      security:
+        - BearerAuth: []
+      requestBody:
+        $ref: '#/components/requestBodies/ServiceRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/services/addon/list:
+    get:
+      tags:
+        - Services
+      summary: (Public) ดึงรายการบริการเสริมทั้งหมด
+      security: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/services/boarding/prices:
+    get:
+      tags:
+        - Services
+      summary: (Public) ดึงรายการราคาการรับฝากสัตว์เลี้ยง
+      security: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/services/{id}:
+    delete:
+      tags:
+        - Services
+      summary: (Admin) ลบบริการตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+    get:
+      tags:
+        - Services
+      summary: (Public) ดึงรายละเอียดบริการเฉพาะ ตาม ID
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+    put:
+      tags:
+        - Services
+      summary: (Admin) แก้ไขรายละเอียดบริการ ตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/ServiceRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/vaccine-management/pets:
+    get:
+      tags:
+        - VaccineManagement
+      summary: (Admin, Staff) ดึงรายการสัตว์เลี้ยงทั้งหมดพร้อมข้อมูลวัคซีน
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/vaccine-management/pets/{petId}:
+    get:
+      tags:
+        - VaccineManagement
+      summary: (Admin, Staff) ดึงรายละเอียดสัตว์เลี้ยงพร้อมข้อมูลวัคซีนตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PetIdParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/vaccine-management/pets/{petId}/bulk-update:
+    put:
+      tags:
+        - VaccineManagement
+      summary: (Admin, Staff) อัปเดตข้อมูลวัคซีนของสัตว์เลี้ยงหลายตัวพร้อมกัน ตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PetIdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/VaccineBulkUpdateRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/vaccine-management/pets/{petId}/confirm-vaccines:
+    put:
+      tags:
+        - VaccineManagement
+      summary: (Admin, Staff) ยืนยันข้อมูลวัคซีนของสัตว์เลี้ยง ตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PetIdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/VaccineActionRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/vaccine-management/pets/{petId}/vaccines/{vaccineCode}:
+    put:
+      tags:
+        - VaccineManagement
+      summary: (Admin, Staff) อัปเดตสถานะวัคซีนเฉพาะตัว
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PetIdParam'
+        - $ref: '#/components/parameters/VaccineCodeParam'
+      requestBody:
+        $ref: '#/components/requestBodies/VaccineActionRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/vaccine-management/stats:
+    get:
+      tags:
+        - VaccineManagement
+      summary: (Admin, Staff) ดึงสถิติการจัดการวัคซีน
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/vaccines:
+    get:
+      tags:
+        - Vaccines
+      summary: (Public) ดึงรายการวัคซีนทั้งหมด
+      security: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+    post:
+      tags:
+        - Vaccines
+      summary: (Admin) สร้างวัคซีนใหม่ในระบบ
+      security:
+        - BearerAuth: []
+      requestBody:
+        $ref: '#/components/requestBodies/VaccineCreateRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/vaccines/{id}:
+    get:
+      tags:
+        - Vaccines
+      summary: (Public) ดึงรายละเอียดวัคซีนเฉพาะ ตาม ID
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/zones:
+    get:
+      tags:
+        - Zones
+      summary: (Public) ดึงรายการโซนทั้งหมด
+      security: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+    post:
+      tags:
+        - Zones
+      summary: (Admin) สร้างโซนใหม่
+      security:
+        - BearerAuth: []
+      requestBody:
+        $ref: '#/components/requestBodies/CreateZoneRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/zones/availability:
+    get:
+      tags:
+        - Zones
+      summary: (Admin, Staff, User) ตรวจสอบความพร้อมใช้งานของโซน
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/zones/available:
+    get:
+      tags:
+        - Zones
+      summary: (Public) ดึงรายการโซนที่ว่างอยู่
+      security: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/zones/stats:
+    get:
+      tags:
+        - Zones
+      summary: (Public) ดึงสถิติdาการใช้งานของโซนทั้งหมด
+      security: []
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/zones/{id}:
+    delete:
+      tags:
+        - Zones
+      summary: (Admin) ลบโซนตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+    get:
+      tags:
+        - Zones
+      summary: (Public) ดึงรายละเอียดโซน ตาม ID
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+    put:
+      tags:
+        - Zones
+      summary: (Admin) แก้ไขข้อมูลโซน ตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/CreateZoneRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/zones/{id}/capacity:
+    put:
+      tags:
+        - Zones
+      summary: (Admin) อัปเดตความจุของโซน ตาม ID
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        $ref: '#/components/requestBodies/ZoneCapacityRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+  /api/zones/{id}/occupancy:
+    get:
+      tags:
+        - Zones
+      summary: (Public) ดึงข้อมูลการเข้าพักในโซน ตาม ID
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          $ref: '#/components/responses/SuccessResponse'
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        JWT Bearer token for authentication.
+        Format: Authorization: Bearer <token>
+        Token includes: userId, email, username, role
+
+  schemas:
+    # ============ USER SCHEMAS ============
+    User:
+      type: object
+      properties:
+        _id:
+          type: string
+          format: uuid
+        username:
+          type: string
+          minLength: 3
+          maxLength: 30
+        email:
+          type: string
+          format: email
+        displayName:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type: string
+          pattern: '^\d{10}$'
+        avatar:
+          type: string
+          format: uri
+        role:
+          type: string
+          enum: [user, staff, admin]
+        isActive:
+          type: boolean
+        isVerified:
+          type: boolean
+        address:
+          type: object
+          properties:
+            street:
+              type: string
+            city:
+              type: string
+            province:
+              type: string
+            postalCode:
+              type: string
+            country:
+              type: string
+        stats:
+          type: object
+          properties:
+            totalBookings:
+              type: integer
+            totalSpent:
+              type: number
+            lastBookingDate:
+              type: string
+              format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      example:
+        _id: "507f1f77bcf86cd799439011"
+        username: "johndoe"
+        email: "john@example.com"
+        displayName: "John Doe"
+        phone: "0812345678"
+        role: "user"
+        isActive: true
+        isVerified: true
+
+    # ============ PET SCHEMAS ============
+    Pet:
+      type: object
+      properties:
+        _id:
+          type: string
+        owner:
+          type: string
+          description: User ID
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        type:
+          type: string
+          enum: [cat, dog]
+        species:
+          type: string
+        birthYear:
+          type: integer
+          minimum: 1900
+          maximum: 2100
+        weight:
+          type: number
+          minimum: 0
+        color:
+          type: string
+        gender:
+          type: string
+          enum: [male, female, unknown]
+        vaccinationStatus:
+          type: string
+          enum: [confirmed, not-confirmed, rejected]
+        vaccines:
+          type: array
+          items:
+            $ref: '#/components/schemas/VaccineRecord'
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - owner
+        - name
+        - type
+        - birthYear
+        - weight
+      example:
+        _id: "507f1f77bcf86cd799439012"
+        owner: "507f1f77bcf86cd799439011"
+        name: "Buddy"
+        type: "dog"
+        species: "Labrador"
+        birthYear: 2020
+        weight: 25.5
+        gender: "male"
+        vaccinationStatus: "confirmed"
+
+    VaccineRecord:
+      type: object
+      properties:
+        vaccineType:
+          type: string
+        vaccineName:
+          type: string
+        administered:
+          type: boolean
+        administeredDate:
+          type: string
+          format: date-time
+        scheduledDate:
+          type: string
+          format: date-time
+        notes:
+          type: string
+
+    # ============ BOOKING SCHEMAS ============
+    Booking:
+      type: object
+      properties:
+        _id:
+          type: string
+        customer:
+          type: string
+          description: User ID
+        pet:
+          type: string
+          description: Pet ID
+        zone:
+          type: string
+          description: Zone ID
+        checkInDate:
+          type: string
+          format: date
+        checkInTime:
+          type: string
+          pattern: '^\d{2}:\d{2}$'
+        checkOutDate:
+          type: string
+          format: date
+        checkOutTime:
+          type: string
+          pattern: '^\d{2}:\d{2}$'
+        duration:
+          type: integer
+          description: Number of days
+        basePrice:
+          type: number
+        additionalServices:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdditionalService'
+        additionalCharges:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdditionalCharge'
+        totalPrice:
+          type: number
+        status:
+          type: string
+          enum: [pending, confirmed, checked-in, checked-out, cancelled]
+        paymentStatus:
+          type: string
+          enum: [pending, paid, refunded]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - customer
+        - pet
+        - checkInDate
+        - checkOutDate
+        - duration
+        - basePrice
+      example:
+        _id: "507f1f77bcf86cd799439013"
+        customer: "507f1f77bcf86cd799439011"
+        pet: "507f1f77bcf86cd799439012"
+        zone: "507f1f77bcf86cd799439014"
+        checkInDate: "2025-12-01"
+        checkInTime: "14:00"
+        checkOutDate: "2025-12-05"
+        checkOutTime: "10:00"
+        duration: 4
+        basePrice: 400
+        totalPrice: 500
+        status: "confirmed"
+        paymentStatus: "paid"
+
+    AdditionalService:
+      type: object
+      properties:
+        service:
+          type: string
+          description: Service ID
+        name:
+          type: string
+        price:
+          type: number
+        status:
+          type: string
+          enum: [pending, completed]
+
+    AdditionalCharge:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 3
+        amount:
+          type: number
+          minimum: 0
+        status:
+          type: string
+        note:
+          type: string
+
+    # ============ ZONE SCHEMAS ============
+    Zone:
+      type: object
+      properties:
+        _id:
+          type: string
+        name:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        capacity:
+          type: integer
+          minimum: 1
+        currentOccupancy:
+          type: integer
+        pricePerDay:
+          type: number
+          minimum: 0
+        amenities:
+          type: array
+          items:
+            type: string
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - name
+        - capacity
+        - pricePerDay
+      example:
+        _id: "507f1f77bcf86cd799439014"
+        name: "Happy Zone"
+        description: "Standard boarding zone"
+        capacity: 20
+        currentOccupancy: 12
+        pricePerDay: 100
+        amenities: ["A/C", "WiFi", "Feeding"]
+        isActive: true
+
+    # ============ SERVICE SCHEMAS ============
+    Service:
+      type: object
+      properties:
+        _id:
+          type: string
+        name:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        price:
+          type: number
+          minimum: 0
+        duration:
+          type: integer
+          description: Duration in minutes
+        category:
+          type: string
+        isActive:
+          type: boolean
+      required:
+        - name
+        - price
+      example:
+        _id: "507f1f77bcf86cd799439015"
+        name: "Bath & Groom"
+        description: "Professional pet bathing and grooming"
+        price: 150
+        duration: 60
+        category: "grooming"
+        isActive: true
+
+    # ============ PROMOTION SCHEMAS ============
+    Promotion:
+      type: object
+      properties:
+        _id:
+          type: string
+        name:
+          type: string
+          minLength: 1
+        type:
+          type: string
+          enum: [auto_new_user, custom]
+        discountPercentage:
+          type: integer
+          minimum: 1
+          maximum: 100
+        expirationDate:
+          type: string
+          format: date-time
+        isActive:
+          type: boolean
+        applicableToUsers:
+          type: string
+          enum: [all_users, specific_users, new_users]
+        description:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - name
+        - discountPercentage
+        - expirationDate
+      example:
+        _id: "507f1f77bcf86cd799439016"
+        name: "New User Discount"
+        type: "auto_new_user"
+        discountPercentage: 20
+        expirationDate: "2025-12-31T23:59:59Z"
+        isActive: true
+        applicableToUsers: "new_users"
+
+    # ============ REVIEW SCHEMAS ============
+    Review:
+      type: object
+      properties:
+        _id:
+          type: string
+        booking:
+          type: string
+          description: Booking ID
+        reviewer:
+          type: string
+          description: User ID
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+          maxLength: 1000
+        service:
+          type: string
+          description: Service ID
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - booking
+        - reviewer
+        - rating
+      example:
+        _id: "507f1f77bcf86cd799439017"
+        booking: "507f1f77bcf86cd799439013"
+        reviewer: "507f1f77bcf86cd799439011"
+        rating: 5
+        comment: "Excellent service! My pet was very happy."
+
+    # ============ RESPONSE SCHEMAS ============
+    ApiResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: object
+        error:
+          type: string
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        error:
+          type: string
+      example:
+        success: false
+        message: "Request failed"
+        error: "Invalid input data"
+
+    PaginatedResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            pagination:
+              type: object
+              properties:
+                page:
+                  type: integer
+                limit:
+                  type: integer
+                total:
+                  type: integer
+                pages:
+                  type: integer
+
+  requestBodies:
+    # ============ AUTH REQUEST BODIES ============
+    LoginRequest:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              usernameOrPhone:
+                type: string
+                minLength: 3
+              password:
+                type: string
+                minLength: 6
+                format: password
+            required:
+              - usernameOrPhone
+              - password
+          example:
+            usernameOrPhone: "johndoe"
+            password: "securePassword123"
+
+    RegisterRequest:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              username:
+                type: string
+                minLength: 3
+                maxLength: 30
+                pattern: '^[a-zA-Z0-9_]+$'
+              phone:
+                type: string
+                pattern: '^\d{10}$'
+              password:
+                type: string
+                minLength: 6
+                format: password
+              confirmPassword:
+                type: string
+                minLength: 6
+                format: password
+            required:
+              - username
+              - phone
+              - password
+              - confirmPassword
+          example:
+            username: "johndoe"
+            phone: "0812345678"
+            password: "securePassword123"
+            confirmPassword: "securePassword123"
+
+    OtpRequest:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              phone:
+                type: string
+                pattern: '^\d{10}$'
+            required:
+              - phone
+          example:
+            phone: "0812345678"
+
+    VerifyOtpRequest:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              phone:
+                type: string
+                pattern: '^\d{10}$'
+              otp:
+                type: string
+                pattern: '^\d{6}$'
+            required:
+              - phone
+              - otp
+          example:
+            phone: "0812345678"
+            otp: "123456"
+
+    # ============ PET REQUEST BODIES ============
+    CreatePetRequest:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+                minLength: 1
+                maxLength: 100
+              type:
+                type: string
+                enum: [cat, dog]
+              species:
+                type: string
+              birthYear:
+                type: integer
+              weight:
+                type: number
+                minimum: 0.1
+              color:
+                type: string
+              gender:
+                type: string
+                enum: [male, female, unknown]
+            required:
+              - name
+              - type
+              - birthYear
+              - weight
+          example:
+            name: "Buddy"
+            type: "dog"
+            species: "Labrador"
+            birthYear: 2020
+            weight: 25.5
+            gender: "male"
+
+    # ============ BOOKING REQUEST BODIES ============
+    CreateBookingRequest:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              petId:
+                type: string
+              checkInDate:
+                type: string
+                format: date
+              checkInTime:
+                type: string
+                pattern: '^\d{2}:\d{2}$'
+              checkOutDate:
+                type: string
+                format: date
+              checkOutTime:
+                type: string
+                pattern: '^\d{2}:\d{2}$'
+              zone:
+                type: string
+                description: Zone ID
+              additionalServices:
+                type: array
+                items:
+                  type: string
+                  description: Service IDs
+              promotionCode:
+                type: string
+            required:
+              - petId
+              - checkInDate
+              - checkInTime
+              - checkOutDate
+              - checkOutTime
+          example:
+            petId: "507f1f77bcf86cd799439012"
+            checkInDate: "2025-12-01"
+            checkInTime: "14:00"
+            checkOutDate: "2025-12-05"
+            checkOutTime: "10:00"
+            zone: "507f1f77bcf86cd799439014"
+            additionalServices: ["507f1f77bcf86cd799439015"]
+
+    CheckInRequest:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              checkInWeight:
+                type: number
+              petStatus:
+                type: string
+                enum: [alive, healthy, sick]
+              notes:
+                type: string
+            required:
+              - checkInWeight
+              - petStatus
+          example:
+            checkInWeight: 25.5
+            petStatus: "healthy"
+            notes: "Pet appears energetic"
+
+    CheckOutRequest:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              checkOutWeight:
+                type: number
+              petStatus:
+                type: string
+                enum: [alive, healthy, sick]
+              activities:
+                type: array
+                items:
+                  type: string
+                  enum: [eat, play, sleep, bath, groom, walk, medicine]
+              notes:
+                type: string
+            required:
+              - checkOutWeight
+              - petStatus
+          example:
+            checkOutWeight: 26
+            petStatus: "healthy"
+            activities: ["play", "sleep", "eat"]
+            notes: "Pet had a great time"
+
+    AdditionalChargeRequest:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              reason:
+                type: string
+                minLength: 3
+              amount:
+                type: number
+                minimum: 0
+              note:
+                type: string
+            required:
+              - reason
+              - amount
+          example:
+            reason: "Extra medication"
+            amount: 50
+            note: "Pet needed additional care"
+
+    # ============ PROMOTION REQUEST BODIES ============
+    CreatePromotionRequest:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+                minLength: 1
+              type:
+                type: string
+                enum: [auto_new_user, custom]
+              discountPercentage:
+                type: integer
+                minimum: 1
+                maximum: 100
+              expirationDate:
+                type: string
+                format: date-time
+              applicableToUsers:
+                type: string
+                enum: [all_users, specific_users, new_users]
+              description:
+                type: string
+            required:
+              - name
+              - discountPercentage
+              - expirationDate
+          example:
+            name: "Holiday Special"
+            type: "custom"
+            discountPercentage: 15
+            expirationDate: "2025-12-31T23:59:59Z"
+            applicableToUsers: "all_users"
+            description: "Special holiday discount"
+
+    # ============ ZONE REQUEST BODIES ============
+    CreateZoneRequest:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+                minLength: 1
+              description:
+                type: string
+              capacity:
+                type: integer
+                minimum: 1
+              pricePerDay:
+                type: number
+                minimum: 0
+              amenities:
+                type: array
+                items:
+                  type: string
+            required:
+              - name
+              - capacity
+              - pricePerDay
+          example:
+            name: "Deluxe Zone"
+            description: "Premium boarding with AC"
+            capacity: 15
+            pricePerDay: 150
+            amenities: ["A/C", "Private Room", "24/7 Monitoring"]
+
+    # ============ NEW SPECIFIC GENERIC-LIKE REQUEST BODIES FOR TESTING ==========
+    ApproveBookingRequest:
+      description: Approve booking with optional notes
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              approved:
+                type: boolean
+              approvalNotes:
+                type: string
+          example:
+            approved: true
+            approvalNotes: "Approved by admin on 2025-12-01"
+
+    RejectBookingRequest:
+      description: Reject booking with reason
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              rejected:
+                type: boolean
+              reason:
+                type: string
+          example:
+            rejected: true
+            reason: "Zone not available for requested dates"
+
+    StaffNotesRequest:
+      description: Notes added by staff
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              notes:
+                type: string
+          example:
+            notes: "Pet had a great time, very energetic"
+
+    BookingActionRequest:
+      description: Generic booking action / status update
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              status:
+                type: string
+              notes:
+                type: string
+          example:
+            status: "confirmed"
+            notes: "Status updated by staff"
+
+    BookingActivityRequest:
+      description: Add activity entry to booking
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              activity:
+                type: string
+              timestamp:
+                type: string
+                format: date-time
+          example:
+            activity: "play"
+            timestamp: "2025-12-02T10:30:00Z"
+
+    PaymentConfirmRequest:
+      description: Confirm payment details
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              paymentMethod:
+                type: string
+              transactionId:
+                type: string
+          example:
+            paymentMethod: "credit_card"
+            transactionId: "txn_12345"
+
+    MarkAllReadRequest:
+      description: Payload to mark notifications read (can be empty)
+      required: false
+      content:
+        application/json:
+          schema:
+            type: object
+          example: {}
+
+    UserUpdateRequest:
+      description: Update user profile fields
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              firstName:
+                type: string
+              lastName:
+                type: string
+              phone:
+                type: string
+              address:
+                type: object
+            example:
+              firstName: "John"
+              lastName: "Doe"
+              phone: "0812345678"
+              address:
+                street: "123 Main St"
+                city: "Bangkok"
+                province: "Bangkok"
+                postalCode: "10110"
+
+    AdminUserCreateRequest:
+      description: Create or update user by admin
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              username:
+                type: string
+              email:
+                type: string
+                format: email
+              role:
+                type: string
+                enum: [user, staff, admin]
+            required:
+              - username
+            example:
+              username: "janedoe"
+              email: "jane@example.com"
+              role: "user"
+
+    WalkinRequest:
+      description: Register walk-in user and pet basic info
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              petName:
+                type: string
+              petType:
+                type: string
+                enum: [cat, dog]
+              ownerName:
+                type: string
+              phone:
+                type: string
+            required:
+              - petName
+              - ownerName
+            example:
+              petName: "Max"
+              petType: "dog"
+              ownerName: "Jane Smith"
+              phone: "0887654321"
+
+    ZoneCapacityRequest:
+      description: Update zone capacity or related settings
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              capacity:
+                type: integer
+              pricePerDay:
+                type: number
+          example:
+            capacity: 20
+            pricePerDay: 120
+
+    FixPetZonesRequest:
+      description: Request body for admin fix pet zones task
+      required: false
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              dryRun:
+                type: boolean
+          example:
+            dryRun: true
+
+    PaymentRequest:
+      description: Create or simulate a payment
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              bookingId:
+                type: string
+              amount:
+                type: number
+              method:
+                type: string
+                example: "credit_card"
+              promotionId:
+                type: string
+            required:
+              - bookingId
+              - amount
+          example:
+            bookingId: "507f1f77bcf86cd799439011"
+            amount: 1200
+            method: "credit_card"
+
+    ReviewRequest:
+      description: Create or update a review
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              serviceId:
+                type: string
+              rating:
+                type: integer
+                minimum: 1
+                maximum: 5
+              comment:
+                type: string
+              photos:
+                type: array
+                items:
+                  type: string
+            required:
+              - serviceId
+              - rating
+          example:
+            serviceId: "507f1f77bcf86cd799439011"
+            rating: 5
+            comment: "Great service"
+
+    ServiceRequest:
+      description: Create or update a service
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+              description:
+                type: string
+              price:
+                type: number
+              durationMinutes:
+                type: integer
+            required:
+              - name
+              - price
+          example:
+            name: "Standard Grooming"
+            description: "Bath and trim"
+            price: 600
+            durationMinutes: 60
+
+    VaccineBulkUpdateRequest:
+      description: Bulk update vaccines for a pet
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              vaccines:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    code:
+                      type: string
+                    date:
+                      type: string
+                      format: date
+            required:
+              - vaccines
+          example:
+            vaccines:
+              - code: "RABIES"
+                date: "2025-01-01"
+
+    VaccineActionRequest:
+      description: Action or confirmation for a vaccine
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              confirmed:
+                type: boolean
+              notes:
+                type: string
+            required:
+              - confirmed
+          example:
+            confirmed: true
+            notes: "Given by Dr. Smith"
+
+    VaccineCreateRequest:
+      description: Create a vaccine record
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+              code:
+                type: string
+              species:
+                type: string
+            required:
+              - name
+              - code
+          example:
+            name: "Rabies"
+            code: "RABIES"
+            species: "dog"
+
+    TokenRefreshRequest:
+      description: Refresh JWT token using refresh token
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              refreshToken:
+                type: string
+            required:
+              - refreshToken
+          example:
+            refreshToken: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+
+    PasswordResetRequest:
+      description: Reset user password using reset token or email
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              email:
+                type: string
+                format: email
+              newPassword:
+                type: string
+              resetToken:
+                type: string
+            required:
+              - email
+              - newPassword
+          example:
+            email: "user@example.com"
+            newPassword: "newStrongPassword123"
+
+    UploadAvatarRequest:
+      description: Upload avatar image (base64 or file reference)
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              avatarBase64:
+                type: string
+              filename:
+                type: string
+            required:
+              - avatarBase64
+          example:
+            avatarBase64: "data:image/png;base64,iVBORw0KG..."
+            filename: "avatar.png"
+
+    # ============ GENERIC REQUEST BODIES ============
+    JsonPayload:
+      description: Generic JSON payload
+      required: false
+      content:
+        application/json:
+          schema:
+            type: object
+
+  responses:
+    # ============ SUCCESS RESPONSES ============
+    SuccessResponse:
+      description: Successful response
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+          example:
+            success: true
+            message: "Operation successful"
+            data: {}
+
+    CreatedResponse:
+      description: Resource created successfully
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+          example:
+            success: true
+            message: "Resource created successfully"
+            data:
+              _id: "507f1f77bcf86cd799439011"
+
+    UserResponse:
+      description: User data response
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+          example:
+            success: true
+            message: "User retrieved successfully"
+            data:
+              user:
+                $ref: '#/components/schemas/User/example'
+
+    BookingResponse:
+      description: Booking data response
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+          example:
+            success: true
+            message: "Booking retrieved successfully"
+            data:
+              booking:
+                $ref: '#/components/schemas/Booking/example'
+
+    PetResponse:
+      description: Pet data response
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiResponse'
+          example:
+            success: true
+            message: "Pet retrieved successfully"
+            data:
+              pet:
+                $ref: '#/components/schemas/Pet/example'
+
+    # ============ ERROR RESPONSES ============
+    BadRequestResponse:
+      description: Bad request - invalid input
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            message: "Validation error"
+            error: "email is required"
+
+    UnauthorizedResponse:
+      description: Unauthorized - missing or invalid token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            message: "Access token required"
+            error: "Invalid or missing authorization header"
+
+    ForbiddenResponse:
+      description: Forbidden - insufficient permissions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            message: "Access denied"
+            error: "Required roles: admin. Your role: user"
+
+    NotFoundResponse:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            message: "Resource not found"
+            error: "Pet with ID not found"
+
+    ConflictResponse:
+      description: Conflict - duplicate or invalid state
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            message: "Conflict"
+            error: "Username already exists"
+
+    InternalServerErrorResponse:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            message: "Internal server error"
+            error: "An unexpected error occurred"
+
+  parameters:
+    PageParam:
+      name: page
+      in: query
+      description: Page number for pagination
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+
+    LimitParam:
+      name: limit
+      in: query
+      description: Number of results per page
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 10
+
+    SearchParam:
+      name: search
+      in: query
+      description: Search query string
+      schema:
+        type: string
+        minLength: 1
+
+    SortParam:
+      name: sort
+      in: query
+      description: Sort field (prefix with - for descending)
+      schema:
+        type: string
+        example: "-createdAt"
+
+    StatusParam:
+      name: status
+      in: query
+      description: Filter by status
+      schema:
+        type: string
+
+    IdParam:
+      name: id
+      in: path
+      required: true
+      description: Resource ID
+      schema:
+        type: string
+
+    UserIdParam:
+      name: userId
+      in: path
+      required: true
+      description: User ID
+      schema:
+        type: string
+
+    PetIdParam:
+      name: petId
+      in: path
+      required: true
+      description: Pet ID
+      schema:
+        type: string
+
+    BookingIdParam:
+      name: id
+      in: path
+      required: true
+      description: Booking ID
+      schema:
+        type: string
+
+    ZoneIdParam:
+      name: id
+      in: path
+      required: true
+      description: Zone ID
+      schema:
+        type: string
+    ChargeIdParam:
+      name: chargeId
+      in: path
+      required: true
+      description: Charge ID (additional charge identifier)
+      schema:
+        type: string
+    BookingIdPathParam:
+      name: bookingId
+      in: path
+      required: true
+      description: Booking ID
+      schema:
+        type: string
+    HistoryIdParam:
+      name: historyId
+      in: path
+      required: true
+      description: History ID
+      schema:
+        type: string
+    CustomerIdParam:
+      name: customerId
+      in: path
+      required: true
+      description: Customer ID
+      schema:
+        type: string
+    PromotionIdParam:
+      name: promotionId
+      in: path
+      required: true
+      description: Promotion ID
+      schema:
+        type: string
+    ReviewIdParam:
+      name: reviewId
+      in: path
+      required: true
+      description: Review ID
+      schema:
+        type: string
+    ServiceIdParam:
+      name: serviceId
+      in: path
+      required: true
+      description: Service ID
+      schema:
+        type: string
+    NotificationIdParam:
+      name: notificationId
+      in: path
+      required: true
+      description: Notification ID
+      schema:
+        type: string
+    VaccineCodeParam:
+      name: vaccineCode
+      in: path
+      required: true
+      description: Vaccine code
+      schema:
+        type: string
+    EmailParam:
+      name: email
+      in: path
+      required: true
+      description: Email address
+      schema:
+        type: string
+        format: email
+    GoogleIdParam:
+      name: googleId
+      in: path
+      required: true
+      description: Google ID
+      schema:
+        type: string

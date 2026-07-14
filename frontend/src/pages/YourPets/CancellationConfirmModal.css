@@ -1,0 +1,286 @@
+.cancellation-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1001;
+  padding: 20px;
+}
+
+.cancellation-modal-container {
+  background: white;
+  border-radius: 16px;
+  max-width: 600px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+}
+
+.cancellation-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px;
+  border-bottom: 2px solid #f0f0f0;
+  sticky: top;
+  background: white;
+}
+
+.cancellation-modal-header h2 {
+  font-size: 20px;
+  color: #333;
+  margin: 0;
+}
+
+.cancellation-modal-close {
+  background: none;
+  border: none;
+  font-size: 28px;
+  cursor: pointer;
+  color: #999;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+}
+
+.cancellation-modal-close:hover {
+  background: #f0f0f0;
+  color: #333;
+}
+
+.cancellation-modal-close:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.cancellation-form {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.cancellation-form-body {
+  padding: 24px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.cancellation-info-section {
+  padding: 16px;
+  background: #f9f9f9;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+  margin-bottom: 20px;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  font-size: 14px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.info-row:last-child {
+  border-bottom: none;
+}
+
+.info-label {
+  font-weight: 600;
+  color: #555;
+}
+
+.info-value {
+  color: #333;
+  font-weight: 500;
+}
+
+.refund-details-section {
+  margin-bottom: 20px;
+}
+
+.refund-details-section h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 12px 0;
+}
+
+.refund-details-box {
+  padding: 16px;
+  background: #ecfdf5;
+  border-radius: 8px;
+  border-left: 4px solid #10b981;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  font-size: 14px;
+  color: #065f46;
+  border-bottom: 1px solid #d1fae5;
+}
+
+.detail-row:last-child {
+  border-bottom: none;
+}
+
+.refund-amount-row {
+  font-weight: 600;
+  font-size: 15px;
+  background: #d1fae5;
+  padding: 10px;
+  border-radius: 6px;
+  margin-top: 4px;
+}
+
+.refund-amount {
+  color: #047857;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.cancellation-reason-section {
+  margin-bottom: 20px;
+}
+
+.reason-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #555;
+  margin-bottom: 8px;
+}
+
+.reason-textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+  transition: all 0.2s ease;
+}
+
+.reason-textarea:focus {
+  outline: none;
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+.reason-textarea:disabled {
+  background: #f5f5f5;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.cancellation-warning {
+  padding: 12px;
+  background: #fef3c7;
+  border: 1px solid #fcd34d;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.cancellation-warning p {
+  margin: 0;
+  font-size: 13px;
+  color: #92400e;
+  font-weight: 600;
+}
+
+.error-message {
+  padding: 12px;
+  background: #fee;
+  border: 1px solid #fca5a5;
+  border-radius: 8px;
+  color: #c33;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.cancellation-modal-footer {
+  display: flex;
+  gap: 12px;
+  padding: 24px;
+  border-top: 1px solid #f0f0f0;
+  background: white;
+}
+
+.btn-cancel-action,
+.btn-confirm-cancel {
+  flex: 1;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.3s ease;
+}
+
+.btn-cancel-action {
+  background: #f0f0f0;
+  color: #333;
+  border: 1px solid #ddd;
+}
+
+.btn-cancel-action:hover:not(:disabled) {
+  background: #e5e5e5;
+}
+
+.btn-confirm-cancel {
+  background: linear-gradient(135deg, #ef4444 0%, #f87171 100%);
+  color: white;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+}
+
+.btn-confirm-cancel:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.5);
+  background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+}
+
+.btn-confirm-cancel:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-cancel-action:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .cancellation-modal-container {
+    max-width: 95%;
+  }
+
+  .cancellation-modal-header {
+    padding: 16px;
+  }
+
+  .cancellation-form-body {
+    padding: 16px;
+  }
+
+  .cancellation-modal-footer {
+    flex-direction: column-reverse;
+    padding: 16px;
+    gap: 10px;
+  }
+}

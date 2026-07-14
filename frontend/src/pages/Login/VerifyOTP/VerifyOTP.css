@@ -1,0 +1,65 @@
+/* VerifyOTP.css */
+ 
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* VerifyOTP Page Specific Styles */
+.verifyotp-page {
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #ffd1dc 0%, #ffe4b5 50%, #f5f5dc 100%);
+  min-height: 100vh;
+}
+
+.verifyotp-page .text-6xl {
+  margin-bottom: 0rem !important;
+  font-size: 4rem !important;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Cat Illustration for VerifyOTP */
+.verifyotp-page .cat-illustration {
+  width: 570px;
+  height: 540px;
+  position: relative;
+  top: 50px;
+  margin-bottom: -260px;
+  z-index: 2;
+}
+
+.verifyotp-page .cat-illustration img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.1));
+}
+
+/* Input Icon for VerifyOTP */
+.verifyotp-page .input-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.2rem;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* Custom scrollbar for VerifyOTP */
+.verifyotp-page::-webkit-scrollbar {
+  width: 8px;
+}
+
+.verifyotp-page::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+.verifyotp-page::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 4px;
+}
+
+.verifyotp-page::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}

@@ -1,0 +1,33 @@
+.review-header {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.review-title {
+  font-size: 24px;
+  font-weight: bold;
+  color: #333;
+  margin: 0 0 12px 0;
+}
+
+.review-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  color: #666;
+}
+ 
+.rating {
+  font-weight: 600;
+  color: #ff9800;
+}
+
+.separator {
+  color: #ccc;
+}
+
+.total {
+  color: #666;
+}
